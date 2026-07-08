@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ agent_name }} — {{ tagline }}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES — light / dark theme
+    ============================================================ */
+    :root {
+      --bg-primary:   #f0f4f8;
+      --bg-card:      #ffffff;
+      --bg-sidebar:   #1a2340;
+      --bg-sidebar-hover: #2a3558;
+      --text-primary: #1a202c;
+      --text-muted:   #64748b;
+      --text-sidebar: #cbd5e1;
+      --border:       #e2e8f0;
+      --accent:       #22c55e;
+      --accent-dark:  #16a34a;
+      --accent2:      #3b82f6;
+      --accent3:      #f59e0b;
+      --accent4:      #ec4899;
+      --chat-user:    #3b82f6;
+      --chat-bot:     #f0fdf4;
+      --chat-bot-border: #bbf7d0;
+      --shadow:       0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg:    0 8px 40px rgba(0,0,0,0.12);
+      --radius:       16px;
+      --radius-sm:    10px;
+      --transition:   all 0.25s ease;
+    }
+    [data-theme="dark"] {
+      --bg-primary:   #0f172a;
+      --bg-card:      #1e293b;
+      --bg-sidebar:   #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-muted:   #94a3b8;
+      --border:       #334155;
+      --chat-bot:     #162032;
+      --chat-bot-border: #1e4d3a;
+    }
+
+    /* ============================================================
+       BASE
+    ============================================================ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ============================================================
+       LAYOUT
+    ============================================================ */
+    .app-wrapper { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar.collapsed { width: 72px; min-width: 72px; }
+    .sidebar-brand {
+      padding: 24px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .brand-text { overflow: hidden; }
+    .brand-name {
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .brand-tag {
+      color: #22c55e;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .sidebar.collapsed .brand-text { display: none; }
+
+    .sidebar-nav { padding: 12px 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-sidebar);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .nav-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #fff; }
+    .nav-item .nav-icon { font-size: 18px; flex-shrink: 0; }
+    .nav-label { font-size: 14px; font-weight: 500; }
+    .sidebar.collapsed .nav-label { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 11px; }
+
+    .sidebar-footer {
+      padding: 12px 8px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ---- Main area ---- */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Topbar ---- */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .page-title { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .page-subtitle { font-size: 12px; color: var(--text-muted); }
+
+    /* ---- Pages ---- */
+    .page-content {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+      padding: 28px 28px 40px;
+    }
+    .page { display: none; }
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       COMPONENTS
+    ============================================================ */
+    .card-custom {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .card-custom:hover { box-shadow: var(--shadow-lg); }
+    .section-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+
+    /* Stat cards */
+    .stat-card {
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute; right: -20px; top: -20px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+    .stat-card .stat-icon { font-size: 26px; margin-bottom: 8px; }
+    .stat-card .stat-value { font-size: 28px; font-weight: 800; }
+    .stat-card .stat-label { font-size: 12px; opacity: 0.85; font-weight: 500; }
+    .stat-green  { background: linear-gradient(135deg,#22c55e,#16a34a); }
+    .stat-blue   { background: linear-gradient(135deg,#3b82f6,#1d4ed8); }
+    .stat-amber  { background: linear-gradient(135deg,#f59e0b,#d97706); }
+    .stat-purple { background: linear-gradient(135deg,#a855f7,#7c3aed); }
+
+    /* ---- Buttons ---- */
+    .btn-accent {
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      color: #fff; border: none; border-radius: 10px;
+      padding: 10px 22px; font-weight: 600; font-size: 14px;
+      transition: var(--transition);
+    }
+    .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,197,94,0.35); color: #fff; }
+    .btn-outline-accent {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 10px; padding: 8px 18px; font-weight: 600; font-size: 14px;
+      transition: var(--transition);
+    }
+    .btn-outline-accent:hover { background: var(--accent); color: #fff; }
+
+    /* ---- Toggle ---- */
+    .theme-toggle {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; transition: var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--accent); }
+
+    .sidebar-toggle {
+      width: 36px; height: 36px;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; cursor: pointer;
+    }
+
+    /* ============================================================
+       CHAT PAGE
+    ============================================================ */
+    .chat-wrapper {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .chat-bubble-wrap {
+      display: flex;
+      gap: 12px;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .chat-bubble-wrap.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0; align-self: flex-end;
+    }
+    .avatar.bot { background: linear-gradient(135deg,#22c55e,#16a34a); }
+    .avatar.user { background: linear-gradient(135deg,#3b82f6,#1d4ed8); }
+
+    .chat-bubble {
+      max-width: 72%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .chat-bubble.bot {
+      background: var(--chat-bot);
+      border: 1px solid var(--chat-bot-border);
+      border-bottom-left-radius: 4px;
+      color: var(--text-primary);
+    }
+    .chat-bubble.user {
+      background: linear-gradient(135deg,#3b82f6,#1d4ed8);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-meta { font-size: 11px; color: var(--text-muted); margin-top: 5px; text-align: right; }
+    .chat-bubble.bot + .chat-meta { text-align: left; }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex; gap: 5px; padding: 14px 18px;
+      background: var(--chat-bot); border: 1px solid var(--chat-bot-border);
+      border-radius: 18px; border-bottom-left-radius: 4px; width: fit-content;
+    }
+    .typing-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted); animation: typing 1.4s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%,60%,100% { transform: translateY(0); }
+      30%          { transform: translateY(-6px); }
+    }
+
+    /* Chat input area */
+    .chat-input-area {
+      padding: 16px 28px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .chat-input-wrap {
+      display: flex; gap: 10px; align-items: flex-end;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      transition: var(--transition);
+    }
+    .chat-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34,197,94,0.15); }
+    #chatInput {
+      flex: 1; border: none; background: transparent;
+      outline: none; resize: none; font-size: 14px;
+      color: var(--text-primary); font-family: inherit;
+      line-height: 1.5; max-height: 120px;
+    }
+    #chatInput::placeholder { color: var(--text-muted); }
+    .send-btn {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      border: none; border-radius: 10px;
+      color: #fff; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: var(--transition);
+    }
+    .send-btn:hover { transform: scale(1.06); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .quick-prompts {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .quick-prompt {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 14px; font-size: 12px;
+      color: var(--text-muted); cursor: pointer; transition: var(--transition);
+    }
+    .quick-prompt:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       DASHBOARD PAGE
+    ============================================================ */
+    .macro-bar { height: 12px; border-radius: 6px; overflow: hidden; background: var(--border); }
+    .macro-fill { height: 100%; border-radius: 6px; transition: width 0.8s ease; }
+    .food-tag {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 500; margin: 3px;
+    }
+    .food-tag-green  { background:#dcfce7; color:#15803d; }
+    .food-tag-blue   { background:#dbeafe; color:#1d4ed8; }
+    .food-tag-amber  { background:#fef3c7; color:#92400e; }
+    .food-tag-red    { background:#fee2e2; color:#b91c1c; }
+    [data-theme="dark"] .food-tag-green  { background:#14532d; color:#86efac; }
+    [data-theme="dark"] .food-tag-blue   { background:#1e3a5f; color:#93c5fd; }
+    [data-theme="dark"] .food-tag-amber  { background:#451a03; color:#fcd34d; }
+    [data-theme="dark"] .food-tag-red    { background:#450a0a; color:#fca5a5; }
+
+    /* Calorie gauge (SVG-based) */
+    .gauge-wrap { position: relative; display: inline-block; }
+    .gauge-label {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-40%); text-align: center;
+    }
+
+    /* ============================================================
+       MEAL PLAN PAGE
+    ============================================================ */
+    .day-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .meal-card {
+      border-left: 4px solid var(--accent);
+      padding: 16px;
+      background: var(--bg-card);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 12px;
+    }
+    .meal-card.lunch  { border-color: var(--accent2); }
+    .meal-card.dinner { border-color: var(--accent3); }
+    .meal-card.snack  { border-color: var(--accent4); }
+
+    /* ============================================================
+       BMI PAGE
+    ============================================================ */
+    .bmi-gauge {
+      position: relative; margin: 0 auto 20px;
+      width: 220px; height: 110px; overflow: hidden;
+    }
+    .bmi-pointer {
+      position: absolute; bottom: 0; left: 50%;
+      width: 3px; height: 90px; background: #1a202c;
+      transform-origin: bottom center;
+      transition: transform 1s ease;
+      border-radius: 2px;
+    }
+    [data-theme="dark"] .bmi-pointer { background: #f1f5f9; }
+    .bmi-category-badge {
+      padding: 8px 24px; border-radius: 20px;
+      font-weight: 700; font-size: 16px;
+    }
+
+    /* ============================================================
+       FAMILY PAGE
+    ============================================================ */
+    .member-card {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+    .member-card:hover { border-color: var(--accent); }
+    .member-card.selected { border-color: var(--accent); background: #f0fdf4; }
+    [data-theme="dark"] .member-card.selected { background: #14532d22; }
+    .member-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 10px;
+    }
+    .delete-member {
+      position: absolute; top: 10px; right: 10px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #fee2e2; color: #b91c1c;
+      border: none; cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: var(--transition);
+    }
+    .member-card:hover .delete-member { opacity: 1; }
+
+    /* ============================================================
+       FORM CONTROLS
+    ============================================================ */
+    .form-control, .form-select {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+    }
+    .form-control:focus, .form-select:focus {
+      background: var(--bg-card);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+      color: var(--text-primary);
+    }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    [data-theme="dark"] .form-control,
+    [data-theme="dark"] .form-select { color-scheme: dark; }
+
+    /* ============================================================
+       RESULT OUTPUT
+    ============================================================ */
+    .result-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: var(--text-primary);
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    /* ============================================================
+       LOADING SPINNER
+    ============================================================ */
+    .spinner-accent {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================================
+       WELCOME SCREEN (chat empty state)
+    ============================================================ */
+    .welcome-screen {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center;
+      flex: 1; gap: 20px; padding: 40px;
+    }
+    .welcome-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg,#22c55e22,#22c55e44);
+      border-radius: 50%; font-size: 38px;
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+      50%      { box-shadow: 0 0 0 16px rgba(34,197,94,0); }
+    }
+    .welcome-title { font-size: 22px; font-weight: 800; }
+    .welcome-subtitle { font-size: 14px; color: var(--text-muted); max-width: 380px; }
+    .suggestion-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 8px 16px; font-size: 13px;
+      cursor: pointer; transition: var(--transition);
+      color: var(--text-primary);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    .toast-container-custom {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast-notif {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 18px;
+      box-shadow: var(--shadow-lg); font-size: 13px;
+      display: flex; align-items: center; gap: 10px;
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .toast-notif.success { border-left: 4px solid var(--accent); }
+    .toast-notif.error   { border-left: 4px solid #ef4444; }
+
+    /* ============================================================
+       MOBILE RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: -260px; height: 100vh; }
+      .sidebar.mobile-open { left: 0; box-shadow: var(--shadow-lg); }
+      .sidebar-overlay {
+        display: none; position: fixed; inset: 0;
+        background: rgba(0,0,0,0.4); z-index: 99;
+      }
+      .sidebar-overlay.active { display: block; }
+      .main-area { width: 100%; }
+      .chat-messages { padding: 16px; }
+      .chat-input-area { padding: 12px 16px 16px; }
+      .chat-bubble { max-width: 88%; }
+      .page-content { padding: 16px 16px 40px; }
+    }
+    @media (max-width: 576px) {
+      .stat-card .stat-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ================================================================
+       SIDEBAR
+  ================================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🥗</div>
+      <div class="brand-text">
+        <div class="brand-name">{{ agent_name }}</div>
+        <div class="brand-tag">AI Nutrition Coach</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="chat" onclick="switchPage('chat',this)">
+        <i class="bi bi-chat-dots-fill nav-icon"></i>
+        <span class="nav-label">AI Chat</span>
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="switchPage('dashboard',this)">
+        <i class="bi bi-speedometer2 nav-icon"></i>
+        <span class="nav-label">Dashboard</span>
+      </div>
+      <div class="nav-item" data-page="mealplan" onclick="switchPage('mealplan',this)">
+        <i class="bi bi-journal-check nav-icon"></i>
+        <span class="nav-label">Meal Planner</span>
+      </div>
+      <div class="nav-item" data-page="calorie" onclick="switchPage('calorie',this)">
+        <i class="bi bi-fire nav-icon"></i>
+        <span class="nav-label">Calorie Analyser</span>
+      </div>
+      <div class="nav-item" data-page="bmi" onclick="switchPage('bmi',this)">
+        <i class="bi bi-person-fill-check nav-icon"></i>
+        <span class="nav-label">BMI Calculator</span>
+      </div>
+      <div class="nav-item" data-page="family" onclick="switchPage('family',this)">
+        <i class="bi bi-people-fill nav-icon"></i>
+        <span class="nav-label">Family Profiles</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="clearChat()">
+        <i class="bi bi-trash3 nav-icon"></i>
+        <span class="nav-label">Clear Chat</span>
+      </div>
+      <div class="nav-item" onclick="toggleTheme()">
+        <i class="bi bi-moon-stars nav-icon" id="themeNavIcon"></i>
+        <span class="nav-label" id="themeNavLabel">Dark Mode</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- ================================================================
+       MAIN AREA
+  ================================================================ -->
+  <div class="main-area">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i class="bi bi-list" style="font-size:18px;color:var(--text-muted)"></i>
+        </button>
+        <div>
+          <div class="page-title" id="pageTitle">AI Chat</div>
+          <div class="page-subtitle" id="pageSubtitle">Ask anything about nutrition &amp; diet</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+          <i class="bi bi-moon-stars-fill" id="themeIcon" style="color:var(--text-muted)"></i>
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-2">
+          <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;"></div>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:500">Live</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         PAGE: CHAT
+    ============================================================ -->
+    <div id="page-chat" class="page active chat-wrapper">
+      <div class="chat-messages" id="chatMessages">
+        <!-- Welcome screen (shown when empty) -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">🥗</div>
+          <div class="welcome-title">Namaste! I'm {{ agent_name }}</div>
+          <div class="welcome-subtitle">
+            Your personal AI nutrition coach. Ask me about meal plans,
+            calories, Indian recipes, weight management, or family diet advice.
+          </div>
+          <div class="suggestion-chips" id="suggestionChips">
+            <div class="chip" onclick="sendSuggestion(this)">🍱 Create a 7-day vegetarian meal plan</div>
+            <div class="chip" onclick="sendSuggestion(this)">📊 Analyse my breakfast calories</div>
+            <div class="chip" onclick="sendSuggestion(this)">💪 Best protein sources for vegetarians</div>
+            <div class="chip" onclick="sendSuggestion(this)">🫀 Diet tips for diabetes management</div>
+            <div class="chip" onclick="sendSuggestion(this)">🧒 Healthy tiffin ideas for kids</div>
+            <div class="chip" onclick="sendSuggestion(this)">🌙 Navratri fasting meal plan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="quick-prompts" id="quickPrompts">
+          <span class="quick-prompt" onclick="sendSuggestion(this)">High-protein breakfast ideas</span>
+          <span class="quick-prompt" onclick="sendSuggestion(this)">Weight loss meal plan</span>
+          <span class="quick-prompt" onclick="sendSuggestion(this)">Low-carb Indian dinner</span>
+          <span class="quick-prompt" onclick="sendSuggestion(this)">PCOS diet tips</span>
+        </div>
+        <div class="chat-input-wrap">
+          <textarea id="chatInput" rows="1" placeholder="Ask NutriBot about nutrition, recipes, diet plans…"
+            onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: DASHBOARD
+    ============================================================ -->
+    <div id="page-dashboard" class="page">
+      <div class="page-content">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-green">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-value" id="dashCalories">1,850</div>
+              <div class="stat-label">Daily Calories</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-blue">
+              <div class="stat-icon">💪</div>
+              <div class="stat-value" id="dashProtein">68g</div>
+              <div class="stat-label">Protein Target</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-amber">
+              <div class="stat-icon">🌾</div>
+              <div class="stat-value" id="dashCarbs">230g</div>
+              <div class="stat-label">Carbohydrates</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-purple">
+              <div class="stat-icon">🥑</div>
+              <div class="stat-value" id="dashFat">55g</div>
+              <div class="stat-label">Healthy Fats</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <!-- Macro breakdown -->
+          <div class="col-md-6">
+            <div class="card-custom p-4 h-100">
+              <div class="section-header">Macro Breakdown</div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span style="font-size:13px;font-weight:600">Protein</span>
+                  <span style="font-size:13px;color:var(--text-muted)" id="proteinPct">30%</span>
+                </div>
+                <div class="macro-bar">
+                  <div class="macro-fill" style="width:30%;background:linear-gradient(90deg,#3b82f6,#1d4ed8)" id="proteinBar"></div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span style="font-size:13px;font-weight:600">Carbohydrates</span>
+                  <span style="font-size:13px;color:var(--text-muted)" id="carbsPct">50%</span>
+                </div>
+                <div class="macro-bar">
+                  <div class="macro-fill" style="width:50%;background:linear-gradient(90deg,#f59e0b,#d97706)" id="carbsBar"></div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span style="font-size:13px;font-weight:600">Fats</span>
+                  <span style="font-size:13px;color:var(--text-muted)" id="fatPct">20%</span>
+                </div>
+                <div class="macro-bar">
+                  <div class="macro-fill" style="width:20%;background:linear-gradient(90deg,#a855f7,#7c3aed)" id="fatBar"></div>
+                </div>
+              </div>
+              <div class="mt-4">
+                <div class="section-header">Update Your Profile</div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label">Age</label>
+                    <input type="number" class="form-control form-control-sm" id="dAge" placeholder="25" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Gender</label>
+                    <select class="form-select form-select-sm" id="dGender">
+                      <option>Female</option><option>Male</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Weight (kg)</label>
+                    <input type="number" class="form-control form-control-sm" id="dWeight" placeholder="60" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Height (cm)</label>
+                    <input type="number" class="form-control form-control-sm" id="dHeight" placeholder="160" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Activity Level</label>
+                    <select class="form-select form-select-sm" id="dActivity">
+                      <option>Sedentary (desk job)</option>
+                      <option>Lightly active</option>
+                      <option>Moderately active</option>
+                      <option>Very active</option>
+                    </select>
+                  </div>
+                  <div class="col-12 mt-1">
+                    <button class="btn btn-accent w-100" onclick="updateDashboard()">Calculate My Targets</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Indian foods -->
+          <div class="col-md-6">
+            <div class="card-custom p-4 h-100">
+              <div class="section-header">Top Recommended Indian Foods</div>
+              <div class="mb-3">
+                <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">HIGH PROTEIN</div>
+                <span class="food-tag food-tag-blue">Moong Dal</span>
+                <span class="food-tag food-tag-blue">Paneer</span>
+                <span class="food-tag food-tag-blue">Eggs</span>
+                <span class="food-tag food-tag-blue">Chicken</span>
+                <span class="food-tag food-tag-blue">Greek Yogurt</span>
+                <span class="food-tag food-tag-blue">Rajma</span>
+              </div>
+              <div class="mb-3">
+                <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">HIGH FIBRE</div>
+                <span class="food-tag food-tag-green">Brown Rice</span>
+                <span class="food-tag food-tag-green">Bajra Roti</span>
+                <span class="food-tag food-tag-green">Jowar</span>
+                <span class="food-tag food-tag-green">Ragi</span>
+                <span class="food-tag food-tag-green">Methi</span>
+              </div>
+              <div class="mb-3">
+                <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">HEALTHY FATS</div>
+                <span class="food-tag food-tag-amber">Ghee (small)</span>
+                <span class="food-tag food-tag-amber">Nuts</span>
+                <span class="food-tag food-tag-amber">Coconut</span>
+                <span class="food-tag food-tag-amber">Mustard Oil</span>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">LIMIT THESE</div>
+                <span class="food-tag food-tag-red">Maida</span>
+                <span class="food-tag food-tag-red">White Sugar</span>
+                <span class="food-tag food-tag-red">Packaged Snacks</span>
+                <span class="food-tag food-tag-red">Deep Fried Daily</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nutrition Tips -->
+        <div class="card-custom p-4">
+          <div class="section-header">Daily Nutrition Tips</div>
+          <div class="row g-3" id="nutritionTips">
+            <div class="col-md-4">
+              <div style="padding:14px;border-radius:var(--radius-sm);background:var(--bg-primary);">
+                <div style="font-size:22px;margin-bottom:6px">💧</div>
+                <div style="font-weight:600;font-size:14px;margin-bottom:4px">Hydration</div>
+                <div style="font-size:13px;color:var(--text-muted)">Drink 8–10 glasses of water daily. Start your morning with warm water + lemon.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="padding:14px;border-radius:var(--radius-sm);background:var(--bg-primary);">
+                <div style="font-size:22px;margin-bottom:6px">🕐</div>
+                <div style="font-weight:600;font-size:14px;margin-bottom:4px">Meal Timing</div>
+                <div style="font-size:13px;color:var(--text-muted)">Eat every 3–4 hours. Have your heaviest meal at lunch, lighter at dinner.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="padding:14px;border-radius:var(--radius-sm);background:var(--bg-primary);">
+                <div style="font-size:22px;margin-bottom:6px">🌿</div>
+                <div style="font-weight:600;font-size:14px;margin-bottom:4px">Eat the Rainbow</div>
+                <div style="font-size:13px;color:var(--text-muted)">Include 5 different coloured vegetables & fruits daily for diverse micronutrients.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: MEAL PLANNER
+    ============================================================ -->
+    <div id="page-mealplan" class="page">
+      <div class="page-content">
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <div class="card-custom p-4">
+              <div class="section-header">Generate Your Meal Plan</div>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Age</label>
+                  <input type="number" class="form-control" id="mpAge" placeholder="30" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Gender</label>
+                  <select class="form-select" id="mpGender">
+                    <option>Female</option><option>Male</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Weight (kg)</label>
+                  <input type="number" class="form-control" id="mpWeight" placeholder="60" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Height (cm)</label>
+                  <input type="number" class="form-control" id="mpHeight" placeholder="160" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Goal</label>
+                  <select class="form-select" id="mpGoal">
+                    <option>Lose weight</option>
+                    <option>Maintain weight</option>
+                    <option>Gain muscle</option>
+                    <option>Improve energy</option>
+                    <option>Manage diabetes</option>
+                    <option>Heart health</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Diet Type</label>
+                  <select class="form-select" id="mpDiet">
+                    <option>Vegetarian</option>
+                    <option>Vegan</option>
+                    <option>Jain</option>
+                    <option>Non-Vegetarian</option>
+                    <option>Eggetarian</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cuisine Preference</label>
+                  <select class="form-select" id="mpCuisine">
+                    <option>North Indian</option>
+                    <option>South Indian</option>
+                    <option>Gujarati</option>
+                    <option>Bengali</option>
+                    <option>Maharashtrian</option>
+                    <option>Punjabi</option>
+                    <option>Mixed Indian</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Health Conditions (optional)</label>
+                  <input type="text" class="form-control" id="mpConditions" placeholder="e.g. diabetes, PCOS, thyroid" />
+                </div>
+                <div class="col-12">
+                  <button class="btn btn-accent px-4" onclick="generateMealPlan()" id="mpBtn">
+                    <i class="bi bi-magic me-2"></i>Generate 7-Day Meal Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card-custom p-4 h-100">
+              <div class="section-header">Quick Stats</div>
+              <div class="d-flex flex-column gap-3">
+                <div style="padding:12px;border-radius:var(--radius-sm);background:var(--bg-primary);">
+                  <div style="font-size:11px;color:var(--text-muted);font-weight:600">MEAL TIMING GUIDE</div>
+                  <div style="font-size:13px;margin-top:6px;line-height:1.8">
+                    🌅 <strong>7–9 AM</strong> Breakfast<br>
+                    🍎 <strong>11 AM</strong> Mid-morning snack<br>
+                    ☀️ <strong>1–2 PM</strong> Lunch<br>
+                    🫖 <strong>4–5 PM</strong> Evening snack<br>
+                    🌙 <strong>7–8 PM</strong> Dinner
+                  </div>
+                </div>
+                <div style="padding:12px;border-radius:var(--radius-sm);background:var(--bg-primary);">
+                  <div style="font-size:11px;color:var(--text-muted);font-weight:600">PLATE PORTIONS (Indian thali)</div>
+                  <div style="font-size:13px;margin-top:6px;line-height:1.8">
+                    🌾 <strong>50%</strong> Vegetables & Dal<br>
+                    🍚 <strong>25%</strong> Rice / Roti<br>
+                    🥛 <strong>15%</strong> Curd / Dairy<br>
+                    🥗 <strong>10%</strong> Salad / Fruit
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meal plan result -->
+        <div class="card-custom p-4" id="mealPlanResult" style="display:none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="section-header mb-0">Your Personalised 7-Day Plan</div>
+            <button class="btn btn-outline-accent btn-sm" onclick="copyResult('mpResultText')">
+              <i class="bi bi-clipboard me-1"></i>Copy
+            </button>
+          </div>
+          <div class="result-box" id="mpResultText"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: CALORIE ANALYSER
+    ============================================================ -->
+    <div id="page-calorie" class="page">
+      <div class="page-content">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card-custom p-4">
+              <div class="section-header">Describe Your Meal</div>
+              <textarea class="form-control" id="calorieInput" rows="5"
+                placeholder="e.g. 2 whole wheat rotis with 1 katori rajma curry, small bowl of curd, and a glass of buttermilk"></textarea>
+              <button class="btn btn-accent w-100 mt-3" onclick="analyseCalories()" id="calorieBtn">
+                <i class="bi bi-calculator me-2"></i>Analyse Nutrition
+              </button>
+            </div>
+
+            <div class="card-custom p-4 mt-3">
+              <div class="section-header">Common Indian Meal Calories</div>
+              <table style="width:100%;font-size:13px;border-collapse:separate;border-spacing:0 4px">
+                <thead>
+                  <tr>
+                    <th style="color:var(--text-muted);font-weight:600;padding:4px 8px;text-align:left">Food Item</th>
+                    <th style="color:var(--text-muted);font-weight:600;padding:4px 8px;text-align:right">Calories</th>
+                  </tr>
+                </thead>
+                <tbody id="calorieTable">
+                  <tr><td style="padding:6px 8px">🫓 1 Whole wheat roti</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">70 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🍚 1 katori cooked rice</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">135 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🍛 1 katori dal tadka</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">110 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🥛 1 glass full-fat milk</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">150 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🧀 100g paneer</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">265 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🍌 1 medium banana</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">89 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🍳 1 boiled egg</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">78 kcal</td></tr>
+                  <tr><td style="padding:6px 8px">🫐 1 katori curd (plain)</td><td style="text-align:right;padding:6px 8px;font-weight:600;color:var(--accent)">60 kcal</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card-custom p-4" id="calorieResult" style="min-height:200px">
+              <div class="section-header">Analysis Result</div>
+              <div id="calorieResultContent" style="color:var(--text-muted);font-size:14px;text-align:center;padding:40px 0">
+                <div style="font-size:40px;margin-bottom:12px">🔍</div>
+                Enter a meal description and click Analyse to see detailed nutrition breakdown.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: BMI CALCULATOR
+    ============================================================ -->
+    <div id="page-bmi" class="page">
+      <div class="page-content">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="card-custom p-4">
+              <div class="section-header">Calculate Your BMI</div>
+              <div class="mb-3">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" class="form-control" id="bmiWeight" placeholder="60" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Height (cm)</label>
+                <input type="number" class="form-control" id="bmiHeight" placeholder="160" />
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label">Age</label>
+                  <input type="number" class="form-control" id="bmiAge" placeholder="25" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Gender</label>
+                  <select class="form-select" id="bmiGender">
+                    <option>Female</option><option>Male</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-accent w-100" onclick="calculateBMI()" id="bmiBtn">
+                <i class="bi bi-calculator me-2"></i>Calculate BMI & Get Advice
+              </button>
+            </div>
+
+            <!-- BMI scale reference -->
+            <div class="card-custom p-4 mt-3">
+              <div class="section-header">BMI Scale</div>
+              <div style="font-size:13px;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div style="width:14px;height:14px;border-radius:3px;background:#3b82f6;flex-shrink:0"></div>
+                  <span><strong>Below 18.5</strong> — Underweight</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div style="width:14px;height:14px;border-radius:3px;background:#22c55e;flex-shrink:0"></div>
+                  <span><strong>18.5 – 24.9</strong> — Normal Weight</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div style="width:14px;height:14px;border-radius:3px;background:#f59e0b;flex-shrink:0"></div>
+                  <span><strong>25.0 – 29.9</strong> — Overweight</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div style="width:14px;height:14px;border-radius:3px;background:#ef4444;flex-shrink:0"></div>
+                  <span><strong>30.0 and above</strong> — Obese</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-7">
+            <div class="card-custom p-4" id="bmiResult">
+              <div id="bmiResultContent" style="color:var(--text-muted);font-size:14px;text-align:center;padding:60px 0">
+                <div style="font-size:48px;margin-bottom:16px">⚖️</div>
+                Enter your details and click Calculate to see your BMI and personalised nutrition advice.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: FAMILY PROFILES
+    ============================================================ -->
+    <div id="page-family" class="page">
+      <div class="page-content">
+        <div class="row g-3 mb-4">
+          <!-- Add member form -->
+          <div class="col-md-4">
+            <div class="card-custom p-4">
+              <div class="section-header">Add Family Member</div>
+              <div class="mb-2">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" id="fName" placeholder="e.g. Priya" />
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label">Age</label>
+                  <input type="number" class="form-control" id="fAge" placeholder="30" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Gender</label>
+                  <select class="form-select" id="fGender">
+                    <option>Female</option><option>Male</option><option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label">Weight (kg)</label>
+                  <input type="number" class="form-control" id="fWeight" placeholder="60" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Height (cm)</label>
+                  <input type="number" class="form-control" id="fHeight" placeholder="160" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Health Goal</label>
+                <select class="form-select" id="fGoal">
+                  <option>Maintain weight</option>
+                  <option>Lose weight</option>
+                  <option>Gain weight</option>
+                  <option>Build muscle</option>
+                  <option>Manage diabetes</option>
+                  <option>Heart health</option>
+                  <option>Child growth</option>
+                  <option>Senior health</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Diet Type</label>
+                <select class="form-select" id="fDiet">
+                  <option>Vegetarian</option><option>Vegan</option>
+                  <option>Jain</option><option>Non-Vegetarian</option>
+                  <option>Eggetarian</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Health Conditions</label>
+                <input type="text" class="form-control" id="fConditions" placeholder="e.g. diabetes, none" />
+              </div>
+              <button class="btn btn-accent w-100" onclick="addFamilyMember()">
+                <i class="bi bi-person-plus me-2"></i>Add Member
+              </button>
+            </div>
+          </div>
+
+          <!-- Member cards -->
+          <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="section-header mb-0">Family Members</div>
+              <button class="btn btn-accent btn-sm" onclick="generateFamilyPlan()" id="famPlanBtn">
+                <i class="bi bi-magic me-1"></i>Generate Family Plan
+              </button>
+            </div>
+            <div class="row g-3" id="familyMembersGrid">
+              <div class="col-12" id="noMembersMsg" style="color:var(--text-muted);font-size:14px;text-align:center;padding:40px">
+                <div style="font-size:40px;margin-bottom:12px">👨‍👩‍👧‍👦</div>
+                No family members added yet. Use the form to add members.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Family plan result -->
+        <div class="card-custom p-4" id="familyPlanResult" style="display:none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="section-header mb-0">Family Nutrition Plan</div>
+            <button class="btn btn-outline-accent btn-sm" onclick="copyResult('famResultText')">
+              <i class="bi bi-clipboard me-1"></i>Copy
+            </button>
+          </div>
+          <div class="result-box" id="famResultText"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.main-area -->
+</div><!-- /.app-wrapper -->
+
+<!-- Toast container -->
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+let familyMembers = [];
+let isDark = localStorage.getItem('theme') === 'dark';
+let isSidebarCollapsed = false;
+
+// ============================================================
+//  THEME
+// ============================================================
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeIcon').className    = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+  document.getElementById('themeNavIcon').className = isDark ? 'bi bi-sun nav-icon' : 'bi bi-moon-stars nav-icon';
+  document.getElementById('themeNavLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+function toggleTheme() { isDark = !isDark; applyTheme(); }
+applyTheme();
+
+// ============================================================
+//  SIDEBAR
+// ============================================================
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 768) {
+    sb.classList.toggle('mobile-open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+  } else {
+    isSidebarCollapsed = !isSidebarCollapsed;
+    sb.classList.toggle('collapsed', isSidebarCollapsed);
+  }
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay').classList.remove('active');
+}
+
+// ============================================================
+//  PAGE NAVIGATION
+// ============================================================
+const pageConfig = {
+  chat:      { title: 'AI Chat',           subtitle: 'Ask anything about nutrition & diet' },
+  dashboard: { title: 'Nutrition Dashboard', subtitle: 'Your personalised nutrition overview' },
+  mealplan:  { title: 'Meal Planner',      subtitle: 'AI-generated 7-day Indian meal plans' },
+  calorie:   { title: 'Calorie Analyser',  subtitle: 'Analyse nutrition in any meal' },
+  bmi:       { title: 'BMI Calculator',    subtitle: 'Know your BMI & get personalised advice' },
+  family:    { title: 'Family Profiles',   subtitle: 'Manage and plan for your whole family' },
+};
+function switchPage(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  el.classList.add('active');
+  const cfg = pageConfig[pageId];
+  document.getElementById('pageTitle').textContent    = cfg.title;
+  document.getElementById('pageSubtitle').textContent = cfg.subtitle;
+  closeMobileSidebar();
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-notif ${type}`;
+  t.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle-fill' : 'exclamation-circle-fill'}"
+    style="color:${type === 'success' ? 'var(--accent)' : '#ef4444'}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; setTimeout(() => t.remove(), 400); }, 3000);
+}
+
+// ============================================================
+//  CHAT
+// ============================================================
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function sendSuggestion(el) {
+  const text = el.textContent.replace(/^[^\w]+ /, '').trim();
+  document.getElementById('chatInput').value = text;
+  hideWelcome();
+  sendMessage();
+}
+function hideWelcome() {
+  const w = document.getElementById('welcomeScreen');
+  if (w) w.style.display = 'none';
+}
+
+function appendMessage(role, text, time) {
+  hideWelcome();
+  const wrap = document.createElement('div');
+  wrap.className = `chat-bubble-wrap ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role === 'bot' ? '🥗' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = `chat-bubble ${role}`;
+  bubble.innerHTML = formatBotText(text);
+
+  const meta = document.createElement('div');
+  meta.className = 'chat-meta';
+  meta.textContent = time || new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+  if (role === 'user') {
+    wrap.appendChild(bubble);
+    wrap.appendChild(avatar);
+  } else {
+    wrap.appendChild(avatar);
+    const inner = document.createElement('div');
+    inner.appendChild(bubble);
+    inner.appendChild(meta);
+    wrap.appendChild(inner);
+  }
+
+  const container = document.getElementById('chatMessages');
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+
+function formatBotText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/^#{1,3} (.*)/gm, '<strong style="font-size:15px">$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function showTyping() {
+  hideWelcome();
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-bubble-wrap bot';
+  wrap.id = 'typingIndicator';
+  wrap.innerHTML = `
+    <div class="avatar bot">🥗</div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>`;
+  const container = document.getElementById('chatMessages');
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg   = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  appendMessage('user', msg);
+  showTyping();
+
+  try {
+    const res  = await fetch('/api/chat', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ message: msg }),
+    });
+    const data = await res.json();
+    removeTyping();
+    if (data.error) {
+      appendMessage('bot', '⚠️ ' + data.error);
+      showToast(data.error, 'error');
+    } else {
+      appendMessage('bot', data.reply, data.timestamp);
+    }
+  } catch (err) {
+    removeTyping();
+    appendMessage('bot', '⚠️ Network error. Please check your connection.');
+    showToast('Network error', 'error');
+  } finally {
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+async function clearChat() {
+  await fetch('/api/clear-chat', { method: 'POST' });
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = `
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-icon">🥗</div>
+      <div class="welcome-title">Chat cleared!</div>
+      <div class="welcome-subtitle">Start a fresh conversation with NutriBot.</div>
+      <div class="suggestion-chips">
+        <div class="chip" onclick="sendSuggestion(this)">🍱 Create a 7-day vegetarian meal plan</div>
+        <div class="chip" onclick="sendSuggestion(this)">📊 Analyse my breakfast calories</div>
+        <div class="chip" onclick="sendSuggestion(this)">💪 Best protein sources for vegetarians</div>
+        <div class="chip" onclick="sendSuggestion(this)">🫀 Diet tips for diabetes management</div>
+      </div>
+    </div>`;
+  showToast('Conversation cleared');
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function updateDashboard() {
+  const age      = parseInt(document.getElementById('dAge').value) || 25;
+  const gender   = document.getElementById('dGender').value;
+  const weight   = parseFloat(document.getElementById('dWeight').value) || 60;
+  const height   = parseFloat(document.getElementById('dHeight').value) || 160;
+  const activity = document.getElementById('dActivity').value;
+
+  const activityMult = {
+    'Sedentary (desk job)': 1.2,
+    'Lightly active':       1.375,
+    'Moderately active':    1.55,
+    'Very active':          1.725,
+  }[activity] || 1.375;
+
+  // Mifflin–St Jeor BMR
+  let bmr = gender === 'Male'
+    ? 10 * weight + 6.25 * height - 5 * age + 5
+    : 10 * weight + 6.25 * height - 5 * age - 161;
+  const tdee    = Math.round(bmr * activityMult);
+  const protein = Math.round(weight * 1.2);
+  const fat     = Math.round((tdee * 0.25) / 9);
+  const carbs   = Math.round((tdee - protein * 4 - fat * 9) / 4);
+
+  const totalCal = protein * 4 + carbs * 4 + fat * 9;
+  const pPct = Math.round(protein * 4 / totalCal * 100);
+  const cPct = Math.round(carbs * 4 / totalCal * 100);
+  const fPct = Math.round(fat * 9 / totalCal * 100);
+
+  document.getElementById('dashCalories').textContent = tdee.toLocaleString();
+  document.getElementById('dashProtein').textContent  = protein + 'g';
+  document.getElementById('dashCarbs').textContent    = carbs + 'g';
+  document.getElementById('dashFat').textContent      = fat + 'g';
+  document.getElementById('proteinPct').textContent   = pPct + '%';
+  document.getElementById('carbsPct').textContent     = cPct + '%';
+  document.getElementById('fatPct').textContent       = fPct + '%';
+  document.getElementById('proteinBar').style.width   = pPct + '%';
+  document.getElementById('carbsBar').style.width     = cPct + '%';
+  document.getElementById('fatBar').style.width       = fPct + '%';
+  showToast('Dashboard updated!');
+}
+
+// ============================================================
+//  MEAL PLANNER
+// ============================================================
+async function generateMealPlan() {
+  const btn = document.getElementById('mpBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating…';
+
+  const payload = {
+    age:          parseInt(document.getElementById('mpAge').value) || 30,
+    gender:       document.getElementById('mpGender').value,
+    weight:       parseFloat(document.getElementById('mpWeight').value) || 60,
+    height:       parseFloat(document.getElementById('mpHeight').value) || 160,
+    goal:         document.getElementById('mpGoal').value,
+    diet_type:    document.getElementById('mpDiet').value,
+    cuisine_pref: document.getElementById('mpCuisine').value,
+    conditions:   document.getElementById('mpConditions').value || 'none',
+  };
+
+  try {
+    const res  = await fetch('/api/meal-plan', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.error) { showToast(data.error, 'error'); return; }
+    document.getElementById('mpResultText').textContent = data.meal_plan;
+    document.getElementById('mealPlanResult').style.display = 'block';
+    document.getElementById('mealPlanResult').scrollIntoView({ behavior: 'smooth' });
+    showToast('7-day meal plan generated!');
+  } catch (e) {
+    showToast('Failed to generate plan', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-magic me-2"></i>Generate 7-Day Meal Plan';
+  }
+}
+
+// ============================================================
+//  CALORIE ANALYSER
+// ============================================================
+async function analyseCalories() {
+  const meal = document.getElementById('calorieInput').value.trim();
+  if (!meal) { showToast('Please describe your meal first', 'error'); return; }
+
+  const btn = document.getElementById('calorieBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analysing…';
+  document.getElementById('calorieResultContent').innerHTML =
+    '<div style="text-align:center;padding:40px"><div class="spinner-accent mx-auto"></div><div style="margin-top:12px;color:var(--text-muted)">Analysing nutritional content…</div></div>';
+
+  try {
+    const res  = await fetch('/api/calorie-analysis', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ meal }),
+    });
+    const data = await res.json();
+    if (data.error) { showToast(data.error, 'error'); return; }
+    document.getElementById('calorieResultContent').innerHTML =
+      `<div class="result-box" style="max-height:none">${formatBotText(data.analysis)}</div>`;
+    showToast('Analysis complete!');
+  } catch (e) {
+    showToast('Analysis failed', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-calculator me-2"></i>Analyse Nutrition';
+  }
+}
+
+// ============================================================
+//  BMI CALCULATOR
+// ============================================================
+async function calculateBMI() {
+  const weight = parseFloat(document.getElementById('bmiWeight').value);
+  const height = parseFloat(document.getElementById('bmiHeight').value);
+  const age    = parseInt(document.getElementById('bmiAge').value) || 25;
+  const gender = document.getElementById('bmiGender').value;
+
+  if (!weight || !height) { showToast('Enter weight and height', 'error'); return; }
+
+  const btn = document.getElementById('bmiBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Calculating…';
+  document.getElementById('bmiResultContent').innerHTML =
+    '<div style="text-align:center;padding:60px"><div class="spinner-accent mx-auto"></div><div style="margin-top:12px;color:var(--text-muted)">Calculating & getting personalised advice…</div></div>';
+
+  try {
+    const res  = await fetch('/api/bmi', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ weight, height, age, gender }),
+    });
+    const data = await res.json();
+    if (data.error) { showToast(data.error, 'error'); return; }
+
+    // Needle angle: BMI 15 → -90°, BMI 40 → +90°
+    const angle = Math.min(90, Math.max(-90, ((data.bmi - 15) / 25) * 180 - 90));
+
+    document.getElementById('bmiResultContent').innerHTML = `
+      <div class="text-center mb-4">
+        <svg width="220" height="120" viewBox="0 0 220 120">
+          <defs>
+            <linearGradient id="bmiGrad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%"   stop-color="#3b82f6"/>
+              <stop offset="33%"  stop-color="#22c55e"/>
+              <stop offset="66%"  stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+          <path d="M 20 110 A 90 90 0 0 1 200 110" stroke="url(#bmiGrad)" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <line id="bmiNeedle" x1="110" y1="110" x2="110" y2="30"
+            stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round"
+            transform="rotate(${angle}, 110, 110)" style="transition:transform 1s ease"/>
+          <circle cx="110" cy="110" r="6" fill="var(--text-primary)"/>
+        </svg>
+        <div style="font-size:42px;font-weight:800;margin-top:-10px">${data.bmi}</div>
+        <div class="bmi-category-badge mt-2" style="background:${data.color}22;color:${data.color}">${data.category}</div>
+      </div>
+      <div class="result-box" style="max-height:none">${formatBotText(data.advice)}</div>`;
+    showToast('BMI calculated!');
+  } catch (e) {
+    showToast('Calculation failed', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-calculator me-2"></i>Calculate BMI & Get Advice';
+  }
+}
+
+// ============================================================
+//  FAMILY PROFILES
+// ============================================================
+const memberColors = [
+  { bg: '#dbeafe', emoji: '👩' }, { bg: '#dcfce7', emoji: '👨' },
+  { bg: '#fef3c7', emoji: '👧' }, { bg: '#fce7f3', emoji: '👦' },
+  { bg: '#ede9fe', emoji: '👴' }, { bg: '#fee2e2', emoji: '👵' },
+];
+
+function renderFamilyMembers() {
+  const grid  = document.getElementById('familyMembersGrid');
+  const noMsg = document.getElementById('noMembersMsg');
+  if (familyMembers.length === 0) {
+    grid.innerHTML = '';
+    grid.appendChild(noMsg);
+    noMsg.style.display = 'block';
+    return;
+  }
+  noMsg.style.display = 'none';
+  const existingCards = grid.querySelectorAll('.col-member');
+  existingCards.forEach(c => c.remove());
+
+  familyMembers.forEach((m, i) => {
+    const color = memberColors[i % memberColors.length];
+    const col   = document.createElement('div');
+    col.className = 'col-6 col-md-4 col-member';
+    col.innerHTML = `
+      <div class="member-card">
+        <button class="delete-member" onclick="removeMember(${i})" title="Remove"><i class="bi bi-x"></i></button>
+        <div class="member-avatar" style="background:${color.bg}">${color.emoji}</div>
+        <div style="font-weight:700;font-size:15px">${m.name}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${m.age}y • ${m.gender}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${m.weight}kg / ${m.height}cm</div>
+        <div style="margin-top:8px">
+          <span class="food-tag food-tag-green" style="font-size:11px">${m.goal}</span>
+          <span class="food-tag food-tag-blue" style="font-size:11px">${m.diet_type}</span>
+        </div>
+        ${m.conditions && m.conditions !== 'none' ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px">⚕ ${m.conditions}</div>` : ''}
+      </div>`;
+    grid.appendChild(col);
+  });
+}
+
+function addFamilyMember() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { showToast('Please enter a name', 'error'); return; }
+
+  const member = {
+    name:       name,
+    age:        parseInt(document.getElementById('fAge').value) || 25,
+    gender:     document.getElementById('fGender').value,
+    weight:     parseFloat(document.getElementById('fWeight').value) || 60,
+    height:     parseFloat(document.getElementById('fHeight').value) || 160,
+    goal:       document.getElementById('fGoal').value,
+    diet_type:  document.getElementById('fDiet').value,
+    conditions: document.getElementById('fConditions').value || 'none',
+  };
+
+  familyMembers.push(member);
+  saveProfiles();
+  renderFamilyMembers();
+  ['fName','fAge','fWeight','fHeight','fConditions'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  showToast(`${member.name} added to family profiles!`);
+}
+
+function removeMember(index) {
+  const name = familyMembers[index].name;
+  familyMembers.splice(index, 1);
+  saveProfiles();
+  renderFamilyMembers();
+  showToast(`${name} removed`);
+}
+
+async function saveProfiles() {
+  try {
+    await fetch('/api/family-profiles', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ profiles: familyMembers }),
+    });
+  } catch (e) { /* silent */ }
+}
+
+async function loadProfiles() {
+  try {
+    const res  = await fetch('/api/family-profiles');
+    const data = await res.json();
+    if (data.profiles && data.profiles.length) {
+      familyMembers = data.profiles;
+      renderFamilyMembers();
+    }
+  } catch (e) { /* silent */ }
+}
+
+async function generateFamilyPlan() {
+  if (familyMembers.length === 0) {
+    showToast('Add at least one family member first', 'error'); return;
+  }
+  const btn = document.getElementById('famPlanBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating…';
+
+  try {
+    const res  = await fetch('/api/family-nutrition-plan', { method: 'POST' });
+    const data = await res.json();
+    if (data.error) { showToast(data.error, 'error'); return; }
+    document.getElementById('famResultText').textContent = data.plan;
+    document.getElementById('familyPlanResult').style.display = 'block';
+    document.getElementById('familyPlanResult').scrollIntoView({ behavior: 'smooth' });
+    showToast('Family plan generated!');
+  } catch (e) {
+    showToast('Failed to generate plan', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-magic me-1"></i>Generate Family Plan';
+  }
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function copyResult(elId) {
+  const text = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(text)
+    .then(() => showToast('Copied to clipboard!'))
+    .catch(() => showToast('Copy failed', 'error'));
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+loadProfiles();
+</script>
+</body>
+</html>
